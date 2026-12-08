@@ -1,28 +1,56 @@
 import speech_recognition as sr
 import webbrowser
-import pyttsx3
-
+import win32com.client
+import musiclibrary
+import time
 recognizer = sr.Recognizer()
-engine = pyttsx3.init()
-
+speaker = win32com.client.Dispatch("SAPI.SpVoice")
 def speak(text):
-    engine.say(text)
-    engine.runAndWait()
+    speaker.Speak(text)
+def process_command(command):
+    print("Command received: " + command)
+    if "open google" in command.lower():
+        speak("Opening Google")
+        webbrowser.open("https://www.google.com")
+    elif "open youtube" in command.lower():
+        speak("Opening YouTube")
+        webbrowser.open("https://www.youtube.com")
+    elif "open facebook" in command.lower():
+        speak("Opening Facebook")
+        webbrowser.open("https://www.facebook.com")
+    elif "open instagram" in command.lower():
+        speak("Opening Instagram")
+        webbrowser.open("https://www.instagram.com")
+    elif command.lower().startswith("play"):
+        song_name = command.lower().split(" ", 1)[1]
+        if song_name in musiclibrary.music:
+            link = musiclibrary.music.get(song_name)
+            speak(f"Playing {song_name}")
+            webbrowser.open(link)
+        else:
+            speak(f"Sorry, I don't have {song_name} in my music library.")
 if __name__ == "__main__":
-    speak("HI SIR....")
+    speak("HI SIR")
     while True:
         #Listen for the wake word Dost
         #obtain audio from the microphone
         r = sr.Recognizer()
-        with sr.Microphone() as source:
-            print("Listening...")
-            audio = r.listen(source,timeout=5, phrase_time_limit=10)
-            r.pause_threshold = 2
-
         # recognize speech using Google Speech Recognition
         print("Recognizing...")
         try:
-            command = r.recognize_google(audio)
-            print("You said: " + command)
+            with sr.Microphone() as source:
+                        print("Listening...")
+                        audio = r.listen(source,timeout=5, phrase_time_limit=10)
+            word = r.recognize_google(audio)
+            if(word.lower() == "michael"):
+                print("Wake word detected: " + word)
+                speak("Yes sohan")
+                #Listen for command
+                with sr.Microphone() as source:
+                    print("Michael is listening...")
+                    r.adjust_for_ambient_noise(source, duration=0.5)
+                    audio = r.listen(source)
+                    command = r.recognize_google(audio)
+                    process_command(command)
         except Exception as e:
-            print("Could not request results from Google Speech Recognition service; {0}".format(e))
+            print("Could not detect speech; {0}".format(e))
