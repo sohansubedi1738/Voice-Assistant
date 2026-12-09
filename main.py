@@ -2,8 +2,7 @@ import speech_recognition as sr
 import webbrowser
 import win32com.client
 import musiclibrary
-import time
-recognizer = sr.Recognizer()
+import weather
 speaker = win32com.client.Dispatch("SAPI.SpVoice")
 def speak(text):
     speaker.Speak(text)
@@ -21,6 +20,11 @@ def process_command(command):
     elif "open instagram" in command.lower():
         speak("Opening Instagram")
         webbrowser.open("https://www.instagram.com")
+    elif "weather in" in command.lower():
+        city = command.lower().split("weather in ")[-1].strip()
+        temperature, wind_speed, rain_probability = weather.get_weather(city)
+        print(f"The current temperature in {city} is {temperature} degrees Celsius, with a wind speed of {wind_speed} kilometers per hour and a precipitation probability of {rain_probability} percent.")
+        speak(f"The current temperature in {city} is {temperature} degrees Celsius, with a wind speed of {wind_speed} kilometers per hour and a precipitation probability of {rain_probability} percent.")
     elif command.lower().startswith("play"):
         song_name = command.lower().split(" ", 1)[1]
         if song_name in musiclibrary.music:
@@ -32,14 +36,13 @@ def process_command(command):
 if __name__ == "__main__":
     speak("HI SIR")
     while True:
-        #Listen for the wake word Dost
-        #obtain audio from the microphone
+
         r = sr.Recognizer()
-        # recognize speech using Google Speech Recognition
-        print("Recognizing...")
+        #Listen for the wake word Michael
+        print("Listening for wake word...")
         try:
             with sr.Microphone() as source:
-                        print("Listening...")
+                        r.adjust_for_ambient_noise(source, duration=0.5)
                         audio = r.listen(source,timeout=5, phrase_time_limit=10)
             word = r.recognize_google(audio)
             if(word.lower() == "michael"):
